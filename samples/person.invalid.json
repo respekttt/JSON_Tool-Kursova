@@ -1,0 +1,12 @@
+{
+  "id": 0,
+  "fullName": "Д.С.",
+  "email": "denys-at-kpi",
+  "group": "IA44",
+  "birthDate": "2005-13-40",
+  "skills": ["Java", "SQL", "Java"],
+  "address": {
+    "zip": "3056",
+    "street": "Політехнічна, 14"
+  }
+}

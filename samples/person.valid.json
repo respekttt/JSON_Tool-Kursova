@@ -1,0 +1,12 @@
+{
+  "id": 4411,
+  "fullName": "Соляник Денис Леонідович",
+  "email": "student@lll.kpi.ua",
+  "group": "ІА-44",
+  "birthDate": "2005-01-01",
+  "skills": ["Java", "SQL", "Python"],
+  "address": {
+    "city": "Київ",
+    "zip": "03056"
+  }
+}
