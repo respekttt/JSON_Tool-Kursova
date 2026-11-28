@@ -24,7 +24,7 @@ if ($NoExe) { exit 0 }
 # --input має містити лише jar: jpackage копіює весь каталог у застосунок
 jpackage --type app-image --name JSONTool --app-version 1.0 --vendor "KPI IA-44" `
     --input build\jar --main-jar JSONTool.jar --main-class ua.kpi.jsontool.ui.App `
-    --dest build\dist --java-options "-Dfile.encoding=UTF-8"
+    --add-modules java.desktop --dest build\dist --java-options "-Dfile.encoding=UTF-8"
 if ($LASTEXITCODE) { throw 'jpackage не зміг зібрати застосунок' }
 Copy-Item -Recurse samples build\dist\JSONTool\samples
 Write-Host "Готово: build\dist\JSONTool\JSONTool.exe"
