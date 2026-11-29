@@ -323,6 +323,12 @@ public class MainWindow extends JFrame implements SchemaDocument.Listener {
         }
     }
 
+    /** Повторна перевірка документа і плаского вигляду після підстановки тексту з коду. */
+    public void refreshAll() {
+        validateInstance();
+        refreshFlat();
+    }
+
     void validateInstance() {
         String text = instanceEditor.getText();
         if (text.isBlank()) {
