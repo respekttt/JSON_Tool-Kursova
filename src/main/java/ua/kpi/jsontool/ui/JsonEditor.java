@@ -51,6 +51,24 @@ public class JsonEditor extends JTextPane {
         });
     }
 
+    /**
+     * Текст документа з переносами "\n". Стандартний getText() повертає переноси файлу (\r\n),
+     * і тоді зміщення лексем не збігаються зі зміщеннями в документі.
+     */
+    @Override
+    public String getText() {
+        try {
+            return getDocument().getText(0, getDocument().getLength());
+        } catch (BadLocationException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    @Override
+    public void setText(String text) {
+        super.setText(text.replace("\r\n", "\n"));
+    }
+
     public void onEdit(Consumer<String> listener) {
         this.onEdit = listener;
     }

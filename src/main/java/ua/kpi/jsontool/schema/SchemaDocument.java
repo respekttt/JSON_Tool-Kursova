@@ -77,12 +77,13 @@ public class SchemaDocument {
     /** Завантаження з файлу: не позначає документ зміненим. */
     public void load(String text, Path file) {
         this.file = file;
-        update(text);
+        update(text.replace("\r\n", "\n")); // редактор Swing тримає лише \n
         dirty = false;
         fire(Origin.FILE);
     }
 
     public void setText(String newText, Origin origin) {
+        newText = newText.replace("\r\n", "\n");
         if (newText.equals(text)) {
             return;
         }
