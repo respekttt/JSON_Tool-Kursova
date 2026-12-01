@@ -109,10 +109,16 @@ public class JsonEditor extends JTextPane {
         highlight();
     }
 
+    /** Розмір, вище якого текст лишається чорним: розстановка стилів у Swing займає ~1,7 с на 1 МБ. */
+    public static final int HIGHLIGHT_LIMIT = 256 * 1024;
+
     public void highlight() {
         StyledDocument doc = getStyledDocument();
         String text = getText();
         doc.setCharacterAttributes(0, text.length(), TokenStyles.get(TokenStyles.TokenType.PLAIN), true);
+        if (text.length() > HIGHLIGHT_LIMIT) {
+            return;
+        }
         for (JsonLexer.Token t : JsonLexer.tokenize(text)) {
             doc.setCharacterAttributes(t.start(), t.length(), TokenStyles.get(t.type()), true);
         }
