@@ -48,7 +48,7 @@ public class Screenshots {
             }
             doc.load(schema, Path.of("D:\\projects\\person.schema.json"));
             w[0] = new MainWindow(doc, history, SessionStore.defaultStore());
-            w[0].setSize(840, 580);
+            w[0].setSize(840, 470);
             w[0].setVisible(true);
         });
         pause();
