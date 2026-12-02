@@ -34,13 +34,14 @@
 | `src/main/ui` | інтерфейс Swing |
 | `src/test` | автоматичні тести (`AllTests.java`) |
 | `samples` | приклади схеми і документів |
-| `docs/diagrams`, `docs/img` | скрипти діаграм, діаграми і знімки екрана |
+| `docs/diagrams/drawio` | діаграми у форматі draw.io |
+| `docs/img` | діаграми і знімки екрана для записки (PNG) |
 | `docs/report` | пояснювальна записка і скрипт її збирання |
 
-## Діаграми в draw.io
+## Діаграми
 
-`python docs/diagrams/ch1.py docs/img` і `python docs/diagrams/ch2.py docs/img` малюють PNG для записки
-і заодно зберігають редаговані копії в `docs/diagrams/drawio/*.drawio`. Їх відкриває draw.io
-(desktop або app.diagrams.net): сітку вимкнено, фон білий, стрілки прив'язані до блоків.
-Після ручного перекомпонування експортуйте PNG у `docs/img` з тією самою назвою файлу
-(масштаб 200 %, рамка 10 px) і перезберіть записку: `python docs/report/build_report.py`.
+Діаграми лежать у `docs/diagrams/drawio/*.drawio`; їх відкриває draw.io desktop. Після правок
+експортуйте PNG у `docs/img` з тією самою назвою (File → Export as → PNG, масштаб 200 %, рамка 12,
+без прозорого фону) і перезберіть записку командою `python docs/report/build_report.py`.
+Скрипт `docs/diagrams/diagrams.py` створює ці файли заново з початкового розкладу,
+тому після ручних правок у draw.io запускати його не потрібно.
