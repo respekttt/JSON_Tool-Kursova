@@ -101,6 +101,17 @@ class Writer:
         r._r.addprevious(h)
         h.append(r._r)
 
+    def ext_link(self, p, text, url):
+        """Зовнішнє посилання (URL), оформлене як звичайний текст."""
+        from docx.opc.constants import RELATIONSHIP_TYPE as RT
+        rid = p.part.relate_to(url, RT.HYPERLINK, is_external=True)
+        r = self._run(p, text, None, False, False)
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("r:id"), rid)
+        h.set(qn("w:history"), "1")
+        r._r.addprevious(h)
+        h.append(r._r)
+
     def bookmark(self, p, name):
         self.bm_id = getattr(self, "bm_id", 1000) + 1
         start = OxmlElement("w:bookmarkStart")

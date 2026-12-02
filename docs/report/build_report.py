@@ -804,6 +804,12 @@ for i, s in enumerate(sources, 1):
 w.h1("ДОДАТОК А", numbered=False)
 w.para("Фрагменти програмного коду", align="center", indent=False)
 w.blank()
+REPO = "https://github.com/respekttt/JSON_Tool-Kursova"
+p = w.para("Повний вихідний код застосунку, автоматичні тести, діаграми у форматі draw.io і цю "
+           "пояснювальну записку розміщено в репозиторії GitHub: ")
+w.ext_link(p, REPO, REPO)
+p.add_run(".")
+w.blank()
 
 
 def listing(title, path, start=None, end=None):
@@ -827,8 +833,8 @@ listing("Лістинг А.4 – Атомарний запис файлу (Sessi
         start="    /** Пише у тимчасовий", end="        }\n    }")
 listing("Лістинг А.5 – Автозбереження з паузою (AutoSaveService.changed і save)", "storage/AutoSaveService.java",
         start="    /** Викликається", end="            status.accept(\"Не вдалося автозберегти: \" + ex.getMessage());\n        }\n    }")
-listing("Лістинг А.6 – Спільні стилі підсвічування (TokenStyles.get)", "ui/highlight/TokenStyles.java",
-        start="    public static synchronized AttributeSet get", end="    }")
+listing("Лістинг А.6 – Спільні стилі підсвічування (TokenStyles.java)", "ui/highlight/TokenStyles.java",
+        start="/**")
 
 w.flush()
 doc.save(OUT)
