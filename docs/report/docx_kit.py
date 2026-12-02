@@ -120,7 +120,12 @@ class Writer:
             self.para(f"{i}) {it}{end}")
 
     # ---- рисунки й таблиці ----
-    def figure(self, key, file, caption, width_cm=16.5, crop=None):
+    def figure(self, key, file, caption, width_cm=None, crop=None):
+        """width_cm=None: схема draw.io; ширина від розміру PNG, щоб шрифт на всіх схемах був ~9 pt."""
+        if width_cm is None:
+            from PIL import Image
+            px = Image.open(f"{self.img_dir}/{file}").size[0] / 2  # експорт у масштабі 2
+            width_cm = min(16.5, px * 16.5 / 824)
         self.fig += 1
         num = f"{self.chapter}.{self.fig}"
         self.refs[key] = num
