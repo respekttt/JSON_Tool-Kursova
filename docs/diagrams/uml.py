@@ -44,7 +44,7 @@ class Box:
         return self.y + self.h / 2
 
 
-class Diagram:
+class _PilDiagram:
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.img = Image.new("RGB", (int(w * S), int(h * S)), "white")
@@ -275,3 +275,45 @@ class Diagram:
 
     def save(self, path):
         self.img.save(path, dpi=(300, 300))
+
+
+# ---- запис викликів для експорту в draw.io ----
+RECORDED = ["cls", "rect", "text", "mtext", "label", "segment", "polyline", "arrow", "usecase", "actor",
+            "node", "component", "artifact", "package", "note", "lifeline", "activation", "message"]
+
+
+class Diagram(_PilDiagram):
+    """Малює PNG і паралельно запам'ятовує елементи, щоб зберегти редагований файл .drawio."""
+
+    def __init__(self, w, h):
+        super().__init__(w, h)
+        self.rec = []
+        self._depth = 0
+
+    def save(self, path):
+        super().save(path)
+        import os
+        import drawio
+        name = os.path.splitext(os.path.basename(path))[0]
+        out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "drawio", name + ".drawio")
+        drawio.write(out, name, self)
+
+
+def _wrap(name):
+    orig = getattr(_PilDiagram, name)
+
+    def f(self, *a, **k):
+        top = self._depth == 0
+        self._depth += 1
+        try:
+            res = orig(self, *a, **k)
+        finally:
+            self._depth -= 1
+        if top:
+            self.rec.append((name, a, k, res))
+        return res
+    return f
+
+
+for _n in RECORDED:
+    setattr(Diagram, _n, _wrap(_n))
