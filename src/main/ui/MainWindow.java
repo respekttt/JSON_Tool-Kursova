@@ -192,12 +192,17 @@ public class MainWindow extends JFrame implements SchemaDocument.Listener {
 
         JPanel left = new JPanel(new BorderLayout());
         left.add(caption("JSON-документ для перевірки"), BorderLayout.NORTH);
-        left.add(new JScrollPane(instanceEditor), BorderLayout.CENTER);
+        JScrollPane docScroll = new JScrollPane(instanceEditor);
+        // без цього довгий документ розтягує ліву панель і повідомлення про помилки обрізаються
+        docScroll.setPreferredSize(new Dimension(300, 200));
+        left.add(docScroll, BorderLayout.CENTER);
         JPanel right = new JPanel(new BorderLayout());
         right.add(caption("Результат перевірки"), BorderLayout.NORTH);
-        right.add(new JScrollPane(instanceIssues), BorderLayout.CENTER);
+        JScrollPane issuesScroll = new JScrollPane(instanceIssues);
+        issuesScroll.setPreferredSize(new Dimension(520, 200));
+        right.add(issuesScroll, BorderLayout.CENTER);
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
-        split.setResizeWeight(0.55);
+        split.setResizeWeight(0.4);
 
         JPanel p = new JPanel(new BorderLayout());
         p.add(bar, BorderLayout.NORTH);

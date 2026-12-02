@@ -26,7 +26,7 @@ public class JsonEditor extends JTextPane {
     };
 
     public JsonEditor() {
-        setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+        setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
         setBackground(Color.WHITE);
         idle = new Timer(400, e -> {
             highlight();

@@ -23,6 +23,7 @@ public record ValidationIssue(Severity severity, String path, String message, in
     @Override
     public String toString() {
         String where = line > 0 ? "рядок " + line : (path.isEmpty() ? "/" : path);
-        return (severity == Severity.ERROR ? "Помилка" : "Попередження") + " [" + where + "]: " + message;
+        // помилки в списку і так червоні; слово лишаємо лише для попереджень, щоб рядки вміщувались
+        return (severity == Severity.ERROR ? "" : "Попередження ") + "[" + where + "]: " + message;
     }
 }
