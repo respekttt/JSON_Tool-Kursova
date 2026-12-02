@@ -798,7 +798,7 @@ sources = [
     "URL: https://github.github.com/gfm/#tables-extension- (дата звернення: 03.11.2026).",
 ]
 for i, s in enumerate(sources, 1):
-    w.para(f"{i}. {s}", align="left")
+    w.bookmark(w.para(f"{i}. {s}", align="left"), f"src_{i}")
 
 # =====================================================================
 w.h1("ДОДАТОК А", numbered=False)

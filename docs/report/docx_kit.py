@@ -1,5 +1,6 @@
 """Допоміжні функції для збирання записки на основі шаблону кафедри (python-docx)."""
 import copy
+import re
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -60,17 +61,56 @@ class Writer:
             self.tick()
         return p
 
+    CITE = re.compile(r"(?<![\w\]\)$])\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
+
     def _runs(self, p, text, size=None, bold=False, italic=False):
-        # **жирний** фрагмент у тексті
+        # **жирний** фрагмент у тексті; [n] стає посиланням на джерело n у переліку
         parts = text.split("**")
         for i, part in enumerate(parts):
             if not part:
                 continue
-            r = p.add_run(part)
-            r.bold = bold or (i % 2 == 1)
-            r.italic = italic
-            if size:
-                r.font.size = Pt(size)
+            b = bold or (i % 2 == 1)
+            pos = 0
+            for m in self.CITE.finditer(part):
+                self._run(p, part[pos:m.start() + 1], size, b, italic)
+                for piece in re.split(r"(\d+)", m[1]):
+                    if piece.isdigit() and int(piece) > 0:
+                        self._link(p, piece, f"src_{piece}", size, b, italic)
+                    elif piece:
+                        self._run(p, piece, size, b, italic)
+                pos = m.end() - 1
+            self._run(p, part[pos:], size, b, italic)
+
+    @staticmethod
+    def _run(p, text, size, bold, italic):
+        if not text:
+            return None
+        r = p.add_run(text)
+        r.bold = bold
+        r.italic = italic
+        if size:
+            r.font.size = Pt(size)
+        return r
+
+    def _link(self, p, text, anchor, size, bold, italic):
+        """Внутрішнє посилання на закладку; виглядає як звичайний текст, як того вимагає ДСТУ."""
+        r = self._run(p, text, size, bold, italic)
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("w:anchor"), anchor)
+        h.set(qn("w:history"), "1")
+        r._r.addprevious(h)
+        h.append(r._r)
+
+    def bookmark(self, p, name):
+        self.bm_id = getattr(self, "bm_id", 1000) + 1
+        start = OxmlElement("w:bookmarkStart")
+        start.set(qn("w:id"), str(self.bm_id))
+        start.set(qn("w:name"), name)
+        end = OxmlElement("w:bookmarkEnd")
+        end.set(qn("w:id"), str(self.bm_id))
+        first = p._p.find(qn("w:r"))
+        first.addprevious(start)
+        p._p.append(end)
 
     def blank(self):
         # два порожні рядки поспіль кафедра вважає помилкою: повертаємо вже наявний
@@ -214,8 +254,7 @@ class Writer:
                 p.paragraph_format.first_line_indent = Cm(0)
                 p.paragraph_format.line_spacing = 1.0
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER if r_i == 0 or len(str(val)) < 6 else WD_ALIGN_PARAGRAPH.LEFT
-                r = p.add_run(str(val))
-                r.font.size = Pt(size)
+                self._runs(p, str(val), size=size)
             trPr = t.rows[r_i]._tr.get_or_add_trPr()
             cs = OxmlElement("w:cantSplit")  # рядок не розривається між сторінками
             cs.set(qn("w:val"), "true")
