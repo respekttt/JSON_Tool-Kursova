@@ -7,7 +7,7 @@ import os
 import subprocess
 
 FS = 16          # шрифт тексту в блоках
-FS_EDGE = 15     # шрифт підписів на лініях
+FS_EDGE = 16     # шрифт підписів на лініях
 LINE = 20        # висота рядка в класі
 CHAR = 8.6       # середня ширина символу при FS
 
@@ -92,7 +92,7 @@ class Diagram:
         st = f"rounded=0;whiteSpace=wrap;html=1;fontSize={fs};fillColor=#ffffff;" + style
         return Box(self._vertex(text, st, x, y, w, h), x, y, w, h)
 
-    def note(self, x, y, w, h, text, fs=FS - 1):
+    def note(self, x, y, w, h, text, fs=FS):
         st = (f"shape=note;whiteSpace=wrap;html=1;size=14;align=left;verticalAlign=top;spacingLeft=8;"
               f"spacingTop=4;fontSize={fs};fillColor=#ffffff;")
         return Box(self._vertex(text, st, x, y, w, h), x, y, w, h)

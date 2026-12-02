@@ -27,12 +27,13 @@ def dashed_last(d):
 
 def use_cases():
     d = Diagram("use_cases")
-    d.box(170, 10, 620, 700, "<b>JSON Tool</b>", "verticalAlign=top;spacingTop=6;")
-    actor = d.box(40, 320, 40, 80, "Користувач", ACTOR)
+    d.box(170, 10, 620, 770, "<b>JSON Tool</b>", "verticalAlign=top;spacingTop=6;")
+    actor = d.box(40, 360, 40, 80, "Користувач", ACTOR)
     names = ["Відкрити або<br>створити схему", "Редагувати<br>текст схеми", "Редагувати метадані<br>властивостей",
              "Скасувати або<br>повторити зміну", "Відновити збережену<br>версію",
              "Перевірити JSON-<br>документ за схемою", "Переглянути<br>пласке подання",
-             "Експортувати таблицю<br>властивостей", "Зберегти схему<br>у файл"]
+             "Експортувати таблицю<br>властивостей", "Зберегти схему<br>у файл",
+             "Відновити сесію<br>після збою"]
     ucs = []
     for i, n in enumerate(names):
         b = d.box(210, 50 + i * 72, 240, 60, n, ELLIPSE)
@@ -43,10 +44,10 @@ def use_cases():
     for i in (1, 2):
         d.edge(ucs[i], auto, "dep", orth=False, exit=(1, 0.5), entry=(0, 0.5))
         d.edge(ucs[i], check, "dep", orth=False, exit=(1, 0.5), entry=(0, 0.5))
-    d.text(455, 92, 80, 22, "«include»", FS - 1)
-    d.text(455, 290, 80, 22, "«include»", FS - 1)
+    d.text(455, 92, 80, 22, "«include»", FS)
+    d.text(455, 290, 80, 22, "«include»", FS)
     d.edge(ucs[5], check, "dep", exit=(1, 0.5), entry=(0.5, 1))
-    d.text(660, 420, 90, 22, "«include»", FS - 1)
+    d.text(660, 420, 90, 22, "«include»", FS)
     return d
 
 
@@ -95,7 +96,7 @@ def deployment():
     art = "align=center;"
     a1 = d.box(65, 120, 270, 60, "«artifact»<br>JSONTool.exe", art)
     d.box(65, 200, 270, 60, "«artifact»<br>app\\JSONTool.jar", art)
-    d.box(65, 280, 270, 100, "«artifact»<br>runtime\\<br>JRE 21: java.base,<br>java.desktop", art)
+    d.box(65, 280, 270, 100, "«artifact»<br>runtime\\<br>JRE 21: java.desktop<br>і залежні модулі", art)
     f1 = d.box(455, 120, 270, 60, "«artifact»<br>*.schema.json, *.json", art)
     d.box(455, 200, 270, 80, "«artifact»<br>%USERPROFILE%\\.jsontool\\<br>autosave.json, history\\", art)
     d.box(455, 300, 270, 80, "«artifact»<br>*.md, *.csv<br>(експорт)", art)
@@ -129,30 +130,32 @@ def architecture():
     def pk(x, y, w, h, t, tw):
         return d.box(x, y, w, h, t, FOLDER.format(tw=tw))
 
-    ui = pk(10, 10, 760, 130, "ui (подання)", 150)
+    ui = pk(45, 10, 735, 130, "ui (подання)", 150)
     for i, n in enumerate(["MainWindow", "JsonEditor", "PropertyTableModel,<br>IssueList", "ui.highlight"]):
-        d.box(25 + i * 185, 50, 170, 75, n, COMP)
-    ed = pk(10, 200, 365, 130, "editing (зміни)", 150)
-    d.box(25, 240, 160, 75, "CommandHistory", COMP)
-    d.box(200, 240, 160, 75, "Command<br>та нащадки", COMP)
-    ex = pk(405, 200, 365, 130, "export (вивантаження)", 210)
-    d.box(420, 240, 160, 75, "SchemaExporter", COMP)
-    d.box(595, 240, 160, 75, "Markdown-,<br>CsvExporter", COMP)
-    sc = pk(10, 390, 365, 130, "schema (предметна логіка)", 240)
-    d.box(25, 430, 160, 75, "SchemaDocument", COMP)
-    d.box(200, 430, 160, 75, "SchemaChecker,<br>InstanceValidator", COMP)
-    st = pk(405, 390, 365, 130, "storage (збереження)", 200)
-    d.box(420, 430, 160, 75, "AutoSaveService", COMP)
-    d.box(595, 430, 160, 75, "SessionStore,<br>Session", COMP)
-    js = pk(10, 580, 760, 80, "json (розбір і друк JSON)", 230)
-    d.text(10, 615, 760, 30, "Json, JsonFlattener, JsonParseException, JsonNull")
-    d.edge(ui, ed, "dep", out=(190, ui.bottom), into=(190, ed.y))
-    d.edge(ui, ex, "dep", out=(590, ui.bottom), into=(590, ex.y))
+        d.box(58 + i * 180, 50, 168, 75, n, COMP)
+    ed = pk(45, 200, 350, 130, "editing (зміни)", 150)
+    d.box(58, 240, 160, 75, "CommandHistory", COMP)
+    d.box(228, 240, 155, 75, "Command<br>та нащадки", COMP)
+    ex = pk(430, 200, 350, 130, "export (вивантаження)", 210)
+    d.box(443, 240, 160, 75, "SchemaExporter", COMP)
+    d.box(613, 240, 155, 75, "Markdown-,<br>CsvExporter", COMP)
+    sc = pk(45, 390, 350, 130, "schema (предметна логіка)", 240)
+    d.box(58, 430, 160, 75, "SchemaDocument", COMP)
+    d.box(228, 430, 155, 75, "SchemaChecker,<br>InstanceValidator", COMP)
+    st = pk(430, 390, 350, 130, "storage (збереження)", 200)
+    d.box(443, 430, 160, 75, "AutoSaveService", COMP)
+    d.box(613, 430, 155, 75, "SessionStore,<br>Session", COMP)
+    js = pk(45, 580, 735, 80, "json (розбір і друк JSON)", 230)
+    d.text(45, 615, 735, 30, "Json, JsonFlattener, JsonParseException, JsonNull")
+    d.edge(ui, ed, "dep", out=(220, ui.bottom), into=(220, ed.y))
+    d.edge(ui, ex, "dep", out=(605, ui.bottom), into=(605, ex.y))
     d.edge(ui, st, "dep", out=(ui.right, 75), into=(st.right, 455), points=[(795, 75), (795, 455)])
-    d.edge(ed, sc, "dep", out=(190, ed.bottom), into=(190, sc.y))
-    d.edge(ex, sc, "dep", out=(440, ex.bottom), into=(sc.right, 420), points=[(440, 360), (390, 360), (390, 420)])
-    d.edge(sc, js, "dep", out=(190, sc.bottom), into=(190, js.y))
-    d.edge(st, js, "dep", out=(590, st.bottom), into=(590, js.y))
+    d.edge(ui, sc, "dep", out=(ui.x, 95), into=(sc.x, 455), points=[(28, 95), (28, 455)])
+    d.edge(ui, js, "dep", out=(ui.x, 60), into=(js.x, 625), points=[(12, 60), (12, 625)])
+    d.edge(ed, sc, "dep", out=(220, ed.bottom), into=(220, sc.y))
+    d.edge(ex, sc, "dep", out=(460, ex.bottom), into=(sc.right, 420), points=[(460, 360), (412, 360), (412, 420)])
+    d.edge(sc, js, "dep", out=(220, sc.bottom), into=(220, js.y))
+    d.edge(st, js, "dep", out=(605, st.bottom), into=(605, js.y))
     return d
 
 
@@ -163,24 +166,24 @@ def classes_model():
                  "- properties: List<SchemaProperty>", "- file: Path", "- dirty: boolean"],
                 ["+ load(text, file)", "+ setText(text, origin)", "+ setField(pointer, field,",
                  "      value, origin)", "+ getField(pointer, field): String", "+ markSaved(file)",
-                 "+ addListener(l: Listener)"], w=350)
-    lst = d.cls(450, 10, "SchemaDocument.Listener", [], ["+ schemaChanged(doc, origin)"], "interface", w=340)
-    org = d.cls(450, lst.bottom + 30, "SchemaDocument.Origin", ["TEXT_EDITOR, PROPERTY_TABLE,",
+                 "+ addListener(l: Listener)"], w=340)
+    lst = d.cls(440, 10, "SchemaDocument.Listener", [], ["+ schemaChanged(doc, origin)"], "interface", w=330)
+    org = d.cls(440, lst.bottom + 30, "SchemaDocument.Origin", ["TEXT_EDITOR, PROPERTY_TABLE,",
                                                                 "FILE, HISTORY, RESTORE"],
-                stereo="enumeration", show_methods=False, w=340)
-    iss = d.cls(450, org.bottom + 30, "ValidationIssue", ["+ severity: Severity", "+ path: String",
-                                                          "+ message: String", "+ line: int"],
-                ["+ error(path, msg)", "+ warning(path, msg)"], "record", w=340)
+                stereo="enumeration", show_methods=False, w=330)
+    iss = d.cls(440, org.bottom + 30, "ValidationIssue", ["+ severity: Severity", "  {ERROR, WARNING}",
+                                                          "+ path: String", "+ message: String", "+ line: int"],
+                ["+ error(path, msg)", "+ warning(path, msg)"], "record", w=330)
     prop = d.cls(10, doc.bottom + 60, "SchemaProperty",
                  ["+ pointer: List<String>", "+ path: String", "+ type, format: String",
                   "+ description, example: String", "+ required: boolean"], ["+ get(f: Field): String"],
-                 "record", w=350)
+                 "record", w=340)
     fld = d.cls(10, prop.bottom + 60, "SchemaProperty.Field", ["TYPE, FORMAT, REQUIRED,", "DESCRIPTION, EXAMPLE"],
-                stereo="enumeration", show_methods=False, w=350)
-    chk = d.cls(450, iss.bottom + 60, "SchemaChecker", [], ["+ check(schema):", "      List<ValidationIssue>"],
-                w=340)
-    val = d.cls(450, chk.bottom + 40, "InstanceValidator", ["- rootSchema: Object"],
-                ["+ validate(schema, instance):", "      List<ValidationIssue>"], w=340)
+                stereo="enumeration", show_methods=False, w=340)
+    chk = d.cls(440, iss.bottom + 60, "SchemaChecker", [], ["+ check(schema):", "      List<ValidationIssue>"],
+                w=330)
+    val = d.cls(440, chk.bottom + 40, "InstanceValidator", ["- rootSchema: Object"],
+                ["+ validate(schema, instance):", "      List<ValidationIssue>"], w=330)
     y = lst.y + 60
     d.edge(doc, lst, "aggr", out=(doc.right, y), into=(lst.x, y), label="listeners", ly=-12,
            labels=[("0..*", 0.75, 0, 12)])
@@ -192,45 +195,52 @@ def classes_model():
     d.edge(doc, prop, "comp", out=(110, doc.bottom), into=(110, prop.y), label="properties", lx=48,
            labels=[("0..*", 0.75, -24, 0)])
     d.edge(doc, chk, "dep", out=(doc.right, doc.bottom - 20), into=(chk.x, chk.y + 30),
-           points=[(400, doc.bottom - 20), (400, chk.y + 30)])
-    d.text(403, chk.y + 6, 45, 20, "«use»", FS - 1, "align=left;")
-    d.edge(chk, iss, "dep", out=(620, chk.y), into=(620, iss.bottom), label="«create»", lx=42)
-    d.edge(val, iss, "dep", out=(val.right, val.y + 40), into=(iss.right, iss.y + 90),
-           points=[(815, val.y + 40), (815, iss.y + 90)])
-    d.text(700, chk.bottom + 9, 108, 22, "«create»", FS - 1, "align=right;")
-    d.edge(prop, fld, "dep", out=(185, prop.bottom), into=(185, fld.y), label="«use»", lx=30)
+           points=[(392, doc.bottom - 20), (392, chk.y + 30)])
+    d.text(394, chk.y + 6, 45, 20, "«use»", FS, "align=left;")
+    d.edge(chk, iss, "dep", out=(605, chk.y), into=(605, iss.bottom), label="«create»", lx=42)
+    d.edge(val, iss, "dep", out=(val.right, val.y + 40), into=(iss.right, iss.y + 100),
+           points=[(790, val.y + 40), (790, iss.y + 100)])
+    d.text(670, chk.bottom + 9, 112, 22, "«create»", FS, "align=right;")
+    d.edge(prop, fld, "dep", out=(180, prop.bottom), into=(180, fld.y), label="«use»", lx=30)
     return d
 
 
 def classes_editing():
     d = Diagram("classes_editing")
     cmd = d.cls(10, 10, "Command", [], ["+ execute()", "+ undo()", "+ description(): String"], "interface", w=260)
-    his = d.cls(400, 10, "CommandHistory", ["- undo, redo: Deque<Command>", "- journal: List<Entry>", "- limit: int"],
+    his = d.cls(390, 10, "CommandHistory", ["- undo, redo: Deque<Command>", "- journal: List<Entry>",
+                                            "  Entry(time, description)", "- limit: int"],
                 ["+ execute(c: Command)", "+ undo()", "+ redo()", "+ canUndo(), canRedo(): boolean",
                  "+ journal(): List<Entry>", "+ addListener(l: Runnable)"], w=390)
     bus = his.bottom + 25
     y2 = bus + 35
     ep = d.cls(10, y2, "EditPropertyCommand", ["- pointer: List<String>", "- field: Field",
-                                                "- oldValue, newValue: String"], [], w=300)
-    te = d.cls(340, y2, "TextEditCommand", ["- before, after: String", "- origin: Origin"],
-               ["+ typed(doc, before, after)"], w=270)
+                                                "- oldValue, newValue: String"], [], w=290)
+    te = d.cls(320, y2, "TextEditCommand", ["- before, after: String", "- origin: Origin"],
+               ["+ typed(doc, before, after)"], w=240)
+    doc = d.cls(625, y2, "SchemaDocument", [], ["+ setField(...)", "+ setText(...)"], w=155)
     y = 60
     d.edge(his, cmd, "aggr", out=(his.x, y), into=(cmd.right, y), labels=[("0..*", 0.75, 0, -12)])
-    d.edge(ep, cmd, "realize", out=(160, ep.y), into=(140, cmd.bottom), points=[(160, bus), (140, bus)])
-    d.edge(te, cmd, "realize", out=(475, te.y), into=(140, cmd.bottom), points=[(475, bus), (140, bus)])
-    top = max(ep.bottom, te.bottom) + 50
+    d.edge(ep, cmd, "realize", out=(155, ep.y), into=(140, cmd.bottom), points=[(155, bus), (140, bus)])
+    d.edge(te, cmd, "realize", out=(440, te.y), into=(140, cmd.bottom), points=[(440, bus), (140, bus)])
+    y = te.y + 45
+    d.edge(te, doc, "assoc", out=(te.right, y), into=(doc.x, y), label="doc", ly=-12)
+    low = max(ep.bottom, te.bottom, doc.bottom) + 25
+    d.edge(ep, doc, "assoc", out=(155, ep.bottom), into=(702, doc.bottom), points=[(155, low), (702, low)],
+           label="doc", ly=-12)
+    top = low + 45
     se = d.cls(10, top, "SchemaExporter", [], ["+ name(): String", "+ fileExtension(): String",
                                               "+ export(title, props): String"], "interface", w=310)
-    ta = d.cls(400, top, "TableExporter", ["# COLUMNS: List<String>"],
+    ta = d.cls(390, top, "TableExporter", ["# COLUMNS: List<String>"],
                ["+ export(title, props) {final}", "# title(sb, title)", "# headerRow(sb, columns)",
                 "# row(sb, cells)", "# footer(sb, count)"], w=390, abstract=True)
-    md = d.cls(400, ta.bottom + 60, "MarkdownExporter", [], [], w=185)
-    cs = d.cls(605, ta.bottom + 60, "CsvExporter", [], [], w=185)
+    md = d.cls(390, ta.bottom + 60, "MarkdownExporter", [], [], w=185)
+    cs = d.cls(595, ta.bottom + 60, "CsvExporter", [], [], w=185)
     y = top + 60
     d.edge(ta, se, "realize", out=(ta.x, y), into=(se.right, y))
     bus = ta.bottom + 30
-    d.edge(md, ta, "inherit", out=(492, md.y), into=(595, ta.bottom), points=[(492, bus), (595, bus)])
-    d.edge(cs, ta, "inherit", out=(697, cs.y), into=(595, ta.bottom), points=[(697, bus), (595, bus)])
+    d.edge(md, ta, "inherit", out=(482, md.y), into=(585, ta.bottom), points=[(482, bus), (585, bus)])
+    d.edge(cs, ta, "inherit", out=(687, cs.y), into=(585, ta.bottom), points=[(687, bus), (585, bus)])
     return d
 
 
@@ -239,17 +249,32 @@ def classes_storage():
     se = d.cls(10, 10, "Session", ["+ savedAt: Instant", "+ schemaFile: String", "+ schemaText: String",
                                   "+ instanceText: String"], ["+ toJson(): String", "+ fromJson(text): Session"],
                "record", w=300)
-    st = d.cls(420, 10, "SessionStore", ["- home: Path", "- maxSnapshots: int"],
+    st = d.cls(410, 10, "SessionStore", ["- home: Path", "- maxSnapshots: int"],
                ["+ saveAutosave(s), loadAutosave()", "+ clearAutosave()", "+ saveSnapshot(s), snapshots()",
                 "+ writeAtomically(path, text)"], w=370)
-    au = d.cls(420, st.bottom + 60, "AutoSaveService", ["- delayMs: long", "- snapshotInterval: Duration"],
+    au = d.cls(410, st.bottom + 60, "AutoSaveService", ["- delayMs: long", "- snapshotInterval: Duration"],
                ["+ changed()", "+ flush()", "+ shutdown()"], w=370)
     y = 70
     d.edge(st, se, "dep", out=(st.x, y), into=(se.right, y), label="«use»", ly=-12)
-    d.edge(au, st, "assoc", out=(605, au.y), into=(605, st.bottom), label="store", lx=30)
+    d.edge(au, st, "assoc", out=(595, au.y), into=(595, st.bottom), label="store", lx=30)
     y = au.y + 60
     d.edge(au, se, "dep", out=(au.x, y), into=(160, se.bottom), points=[(160, y)], label="Supplier&lt;Session&gt;",
            ly=-12)
+    # пакет json
+    top = au.bottom + 60
+    js = d.cls(10, top, "Json", [], ["+ parse(text): Object", "+ pretty(value): String", "+ quote(s): String",
+                                     "+ compact(value): String"], w=300)
+    ex = d.cls(410, top, "JsonParseException", ["- line, column, offset: int"],
+               ["+ line(), column(), offset(): int"], w=370)
+    nu = d.cls(410, ex.bottom + 40, "JsonNull", ["NULL"], stereo="enumeration", show_methods=False, w=170)
+    fl = d.cls(10, js.bottom + 50, "JsonFlattener", [], ["+ flatten(root): Map<String, Object>"], w=300)
+    y = top + 50
+    d.edge(js, ex, "dep", out=(js.right, y), into=(ex.x, y), label="«throws»", ly=-12)
+    y = nu.y + 40
+    d.edge(js, nu, "dep", out=(js.right, js.bottom - 20), into=(nu.x, y), points=[(360, js.bottom - 20), (360, y)],
+           label="«use»", lx=26)
+    d.edge(fl, js, "dep", out=(160, fl.y), into=(160, js.bottom), label="«use»", lx=30)
+    d.edge(se, js, "dep", out=(60, se.bottom), into=(60, js.y), label="«use»", lx=-30)
     return d
 
 
@@ -260,27 +285,32 @@ def classes_ui():
                 "- autoSave: AutoSaveService", "- schemaEditor: JsonEditor", "- instanceEditor: JsonEditor"],
                ["+ schemaChanged(doc, origin)", "+ offerRestore(s: Session)", "+ refreshAll()",
                 "- validateInstance()", "- refreshFlat()", "- save(as: boolean): boolean",
-                "- export(e: SchemaExporter)", "- restoreSnapshot()"], "JFrame", w=350)
-    app = d.cls(500, 10, "App", ["~ TEMPLATE_SCHEMA: String"], ["+ main(args)"], w=290)
-    ed = d.cls(500, app.bottom + 50, "JsonEditor", ["- idle: Timer"],
+                "- export(e: SchemaExporter)", "- restoreSnapshot()"], "JFrame", w=340)
+    app = d.cls(480, 10, "App", ["~ TEMPLATE_SCHEMA: String"], ["+ main(args)"], w=280)
+    ed = d.cls(480, app.bottom + 50, "JsonEditor", ["- idle: Timer"],
                ["+ onEdit(listener)", "+ setTextSilently(text)", "+ flushPendingEdit()", "+ highlight()",
-                "+ goToLine(n)"], "JTextPane", w=290)
+                "+ goToLine(n)"], "JTextPane", w=280)
     pt = d.cls(10, mw.bottom + 60, "PropertyTableModel", ["- rows: List<SchemaProperty>"],
-               ["+ setValueAt(v, row, col)", "+ schemaChanged(doc, origin)"], "AbstractTableModel", w=350)
-    lx = d.cls(500, ed.bottom + 60, "JsonLexer", [], ["+ tokenize(text): List<Token>"], w=290)
-    ts = d.cls(500, lx.bottom + 40, "TokenStyles", [], ["+ get(type): AttributeSet"], w=290)
-    il = d.cls(500, max(ts.bottom + 40, pt.y), "IssueList", [], ["+ show(issues, okText)"], "JList", w=290)
+               ["+ setValueAt(v, row, col)", "+ schemaChanged(doc, origin)"], "AbstractTableModel", w=340)
+    lx = d.cls(480, ed.bottom + 60, "JsonLexer", [], ["+ tokenize(text): List<Token>"], w=280)
+    ts = d.cls(480, lx.bottom + 40, "TokenStyles", [], ["+ get(type): AttributeSet"], w=280)
+    il = d.cls(480, max(ts.bottom + 40, pt.y), "IssueList", [], ["+ show(issues, okText)"], "JList", w=280)
+    n = d.note(10, pt.bottom + 40, 340, 110, "MainWindow також викликає InstanceValidator.validate, "
+                                             "JsonFlattener.flatten і SchemaExporter.export (рис. 2.3–2.5)")
     y = 40
     d.edge(app, mw, "dep", out=(app.x, y), into=(mw.right, y), label="«create»", ly=-12)
     y = ed.y + 40
     d.edge(mw, ed, "comp", out=(mw.right, y), into=(ed.x, y), labels=[("2", 0.75, 0, -12)])
-    d.edge(mw, pt, "comp", out=(185, mw.bottom), into=(185, pt.y))
+    d.edge(mw, pt, "comp", out=(180, mw.bottom), into=(180, pt.y))
     d.edge(mw, il, "comp", out=(mw.right, mw.bottom - 30), into=(il.x, il.y + 40),
-           points=[(430, mw.bottom - 30), (430, il.y + 40)], labels=[("2", 0.85, 0, -12)])
-    d.edge(ed, lx, "dep", out=(645, ed.bottom), into=(645, lx.y), label="«use»", lx=30)
+           points=[(415, mw.bottom - 30), (415, il.y + 40)], labels=[("2", 0.85, 0, -12)])
+    d.edge(ed, lx, "dep", out=(620, ed.bottom), into=(620, lx.y), label="«use»", lx=30)
     d.edge(ed, ts, "dep", out=(ed.right, ed.y + 100), into=(ts.right, ts.y + 40),
-           points=[(815, ed.y + 100), (815, ts.y + 40)])
-    d.text(700, lx.bottom + 9, 108, 22, "«use»", FS - 1, "align=right;")
+           points=[(785, ed.y + 100), (785, ts.y + 40)])
+    d.text(665, lx.bottom + 9, 112, 22, "«use»", FS, "align=right;")
+    d.edge(n, mw, "line", out=(n.x, n.y + 30), into=(mw.x, mw.bottom - 20),
+           points=[(-5, n.y + 30), (-5, mw.bottom - 20)])
+    dashed_last(d)
     return d
 
 
@@ -304,9 +334,9 @@ def sequence():
     d.line((xs[2] + 6, 150), (xs[3] - 6, 150), "msg", "execute()")
     d.line((xs[3] + 6, 175), (xs[4] - 6, 175), "msg", "setField(...)")
     d.line((xs[4] + 6, 200), (xs[4] + 6, 228), "msg", None, points=[(xs[4] + 45, 200), (xs[4] + 45, 228)])
-    d.text(xs[4] + 48, 198, 100, 34, "розбір,<br>перевірка", FS - 1, "align=left;")
+    d.text(xs[4] + 48, 198, 100, 34, "розбір,<br>перевірка", FS, "align=left;")
     d.line((xs[4] + 6, 270), (xs[5], 270), "msg")
-    d.text(xs[4] + 8, 245, 130, 22, "schemaChanged()", FS - 1, "align=left;")
+    d.text(xs[4] + 8, 245, 130, 22, "schemaChanged()", FS, "align=left;")
     d.line((xs[4] - 6, 295), (xs[3] + 6, 295), "reply")
     d.line((xs[3] - 6, 320), (xs[2] + 6, 320), "reply")
     d.line((xs[2] - 6, 340), (xs[1] + 6, 340), "reply", "журнал оновлено")
@@ -398,7 +428,7 @@ def pattern_flyweight():
     y = cl.y + 50
     d.edge(cl, tk, "dep", out=(cl.right, y), into=(tk.x, y), label="tokenize()", ly=-12)
     d.note(10, max(cl.bottom, tk.bottom) + 30, 780, 44,
-           "Документ на 1 МБ дає близько 100 тис. лексем і лише 6 об'єктів стилю")
+           "Схема на 1 МБ дає 150–220 тис. лексем і лише 6 об'єктів стилю")
     return d
 
 
