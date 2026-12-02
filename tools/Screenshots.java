@@ -1,9 +1,9 @@
-import ua.kpi.jsontool.editing.CommandHistory;
-import ua.kpi.jsontool.editing.EditPropertyCommand;
-import ua.kpi.jsontool.schema.SchemaDocument;
-import ua.kpi.jsontool.schema.SchemaProperty;
-import ua.kpi.jsontool.storage.SessionStore;
-import ua.kpi.jsontool.ui.MainWindow;
+import editing.CommandHistory;
+import editing.EditPropertyCommand;
+import schema.SchemaDocument;
+import schema.SchemaProperty;
+import storage.SessionStore;
+import ui.MainWindow;
 
 import javax.imageio.ImageIO;
 import javax.swing.JComponent;

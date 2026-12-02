@@ -26,13 +26,13 @@
 
 | Каталог | Вміст |
 | --- | --- |
-| `src/main/java/ua/kpi/jsontool/json` | розбір і друк JSON, плаский вигляд |
-| `src/main/java/ua/kpi/jsontool/schema` | модель схеми, перевірка схеми і документів |
-| `src/main/java/ua/kpi/jsontool/editing` | команди змін і історія |
-| `src/main/java/ua/kpi/jsontool/export` | експорт у Markdown і CSV |
-| `src/main/java/ua/kpi/jsontool/storage` | файл сесії, знімки, автозбереження |
-| `src/main/java/ua/kpi/jsontool/ui` | інтерфейс Swing |
-| `src/test` | автоматичні тести (`AllTests`) |
+| `src/main/json` | розбір і друк JSON, плаский вигляд |
+| `src/main/schema` | модель схеми, перевірка схеми і документів |
+| `src/main/editing` | команди змін і історія |
+| `src/main/export` | експорт у Markdown і CSV |
+| `src/main/storage` | файл сесії, знімки, автозбереження |
+| `src/main/ui` | інтерфейс Swing |
+| `src/test` | автоматичні тести (`AllTests.java`) |
 | `samples` | приклади схеми і документів |
 | `docs/diagrams`, `docs/img` | скрипти діаграм, діаграми і знімки екрана |
 | `docs/report` | пояснювальна записка і скрипт її збирання |

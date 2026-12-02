@@ -16,7 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TEMPLATE = os.path.join(ROOT, "docs", "report", "template.docx")
 OUT = os.path.join(ROOT, "docs", "report", "KP_JSON_Tool_Solianyk_IA-44.docx")
 IMG = os.path.join(ROOT, "docs", "img")
-SRC = os.path.join(ROOT, "src", "main", "java", "ua", "kpi", "jsontool")
+SRC = os.path.join(ROOT, "src", "main")
 
 TOPIC = "Застосунок для редагування та перевірки JSON-схем «JSON Tool»"
 
