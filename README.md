@@ -36,3 +36,11 @@
 | `samples` | приклади схеми і документів |
 | `docs/diagrams`, `docs/img` | скрипти діаграм, діаграми і знімки екрана |
 | `docs/report` | пояснювальна записка і скрипт її збирання |
+
+## Діаграми в draw.io
+
+`python docs/diagrams/ch1.py docs/img` і `python docs/diagrams/ch2.py docs/img` малюють PNG для записки
+і заодно зберігають редаговані копії в `docs/diagrams/drawio/*.drawio`. Їх відкриває draw.io
+(desktop або app.diagrams.net): сітку вимкнено, фон білий, стрілки прив'язані до блоків.
+Після ручного перекомпонування експортуйте PNG у `docs/img` з тією самою назвою файлу
+(масштаб 200 %, рамка 10 px) і перезберіть записку: `python docs/report/build_report.py`.

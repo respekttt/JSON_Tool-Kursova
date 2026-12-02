@@ -65,6 +65,12 @@ class Writer:
                 r.font.size = Pt(size)
 
     def blank(self):
+        # два порожні рядки поспіль кафедра вважає помилкою: повертаємо вже наявний
+        prev = self.sect.getprevious()
+        if prev is not None and prev.tag == qn("w:p") and not "".join(prev.itertext()).strip() \
+                and not prev.xpath(".//w:drawing") and not prev.xpath(".//w:br"):
+            from docx.text.paragraph import Paragraph
+            return Paragraph(prev, self.doc._body)
         return self.para("")
 
     def page_break(self):
