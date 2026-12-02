@@ -6,3 +6,4 @@ out/
 ~$*.docx
 .claude/
 *_crop.png
+docs/report/table_log.json

@@ -27,6 +27,11 @@ class Writer:
         self.fig = 0
         self.tab = 0
         self.refs = {}
+        self.splits = {}      # key таблиці -> номери рядків даних, з яких починаються продовження
+        self.table_log = []   # (key, перший рядок) для кожної таблиці Word у порядку появи
+        self.shifts = {}      # key рисунка -> на скільки абзаців тексту відкласти його розміщення
+        self.pending = []     # відкладені рисунки: [залишок абзаців, аргументи]
+        self.order = []       # ("fig"|"tab", key) у порядку появи в документі
 
     # ---- базове ----
     def _new_p(self, style="Normal"):
@@ -35,7 +40,8 @@ class Writer:
         self.sect.addprevious(p._p)
         return p
 
-    def para(self, text="", align=None, indent=True, keep=False, size=None, bold=False, italic=False, spacing=None):
+    def para(self, text="", align=None, indent=True, keep=False, size=None, bold=False, italic=False, spacing=None,
+             _count=True):
         p = self._new_p()
         if text:
             self._runs(p, text, size=size, bold=bold, italic=italic)
@@ -50,6 +56,8 @@ class Writer:
             pf.keep_with_next = True
         if spacing is not None:
             pf.line_spacing = spacing
+        if _count and text:
+            self.tick()
         return p
 
     def _runs(self, p, text, size=None, bold=False, italic=False):
@@ -71,7 +79,7 @@ class Writer:
                 and not prev.xpath(".//w:drawing") and not prev.xpath(".//w:br"):
             from docx.text.paragraph import Paragraph
             return Paragraph(prev, self.doc._body)
-        return self.para("")
+        return self.para("", _count=False)
 
     def page_break(self):
         p = self._new_p()
@@ -79,6 +87,7 @@ class Writer:
 
     # ---- заголовки ----
     def h1(self, text, numbered=True):
+        self.flush()
         if numbered:
             self.chapter += 1
             self.fig = 0
@@ -92,6 +101,7 @@ class Writer:
         return p
 
     def h2(self, num, text):
+        self.flush()
         self.blank().paragraph_format.keep_with_next = True
         p = self._new_p("Heading 2")
         p.add_run(f"{num} {text}")
@@ -99,6 +109,7 @@ class Writer:
         self.blank().paragraph_format.keep_with_next = True
 
     def h3(self, num, text):
+        self.flush()
         self.blank().paragraph_format.keep_with_next = True
         p = self._new_p("Heading 3")
         p.add_run(f"{num} {text}")
@@ -121,7 +132,29 @@ class Writer:
 
     # ---- рисунки й таблиці ----
     def figure(self, key, file, caption, width_cm=None, crop=None):
+        """Рисунок можна відкласти на кілька абзаців (self.shifts), щоб текст заповнив сторінку,
+        на якій рисунок уже не вміщується. Через заголовок рисунок не переходить."""
+        self.flush()
+        n = self.shifts.get(key, 0)
+        if n:
+            self.pending.append([n, (key, file, caption, width_cm, crop)])
+            return None
+        return self._place(key, file, caption, width_cm, crop)
+
+    def tick(self):
+        for item in list(self.pending):
+            item[0] -= 1
+            if item[0] <= 0:
+                self.pending.remove(item)
+                self._place(*item[1])
+
+    def flush(self):
+        while self.pending:
+            self._place(*self.pending.pop(0)[1])
+
+    def _place(self, key, file, caption, width_cm=None, crop=None):
         """width_cm=None: схема draw.io; ширина від розміру PNG, щоб шрифт на всіх схемах був ~9 pt."""
+        self.order.append(("fig", key))
         if width_cm is None:
             from PIL import Image
             px = Image.open(f"{self.img_dir}/{file}").size[0] / 2  # експорт у масштабі 2
@@ -130,7 +163,7 @@ class Writer:
         num = f"{self.chapter}.{self.fig}"
         self.refs[key] = num
         self.blank().paragraph_format.keep_with_next = True
-        p = self.para(indent=False, align="center", keep=True, spacing=1.0)
+        p = self.para(indent=False, align="center", keep=True, spacing=1.0, _count=False)
         path = f"{self.img_dir}/{file}"
         if crop:
             from PIL import Image
@@ -140,7 +173,7 @@ class Writer:
             path = path.replace(".png", "_crop.png")
             im.save(path)
         p.add_run().add_picture(path, width=Cm(width_cm))
-        c = self.para(f"Рисунок {num} – {caption}", align="center", indent=False)
+        c = self.para(f"Рисунок {num} – {caption}", align="center", indent=False, _count=False)
         c.paragraph_format.keep_with_next = False
         self.blank()
         return num
@@ -149,15 +182,29 @@ class Writer:
         return self.refs[key]
 
     def table(self, key, caption, header, rows, widths, size=12):
+        """Таблиця з підписом. Якщо в self.splits є розриви для key, таблиця ділиться на частини,
+        і кожна наступна частина починається з нової сторінки з написом «Продовження таблиці»."""
         self.tab += 1
         num = f"{self.chapter}.{self.tab}"
         self.refs[key] = num
         self.blank().paragraph_format.keep_with_next = True
-        cap = self.para(f"Таблиця {num} – {caption}", align="left", indent=False, keep=True)
+        self.flush()
+        self.order.append(("tab", key))
+        self.para(f"Таблиця {num} – {caption}", align="left", indent=False, keep=True, _count=False)
+        cuts = [0] + sorted(self.splits.get(key, [])) + [len(rows)]
+        for i in range(len(cuts) - 1):
+            if i > 0:
+                cont = self.para(f"Продовження таблиці {num}", align="left", indent=False, keep=True, _count=False)
+                cont.paragraph_format.page_break_before = True
+            self._grid(header, rows[cuts[i]:cuts[i + 1]], widths, size)
+            self.table_log.append((key, cuts[i]))
+        self.blank()
+        return num
+
+    def _grid(self, header, rows, widths, size):
         t = self.doc.add_table(rows=1 + len(rows), cols=len(header))
         self.body.remove(t._tbl)
         self.sect.addprevious(t._tbl)
-        t.style = self.doc.styles["Table Grid"] if "Table Grid" in [s.name for s in self.doc.styles] else None
         self._borders(t)
         for r_i, row in enumerate([header] + rows):
             for c_i, val in enumerate(row):
@@ -169,15 +216,15 @@ class Writer:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER if r_i == 0 or len(str(val)) < 6 else WD_ALIGN_PARAGRAPH.LEFT
                 r = p.add_run(str(val))
                 r.font.size = Pt(size)
-                if r_i == 0:
-                    r.bold = False
+            trPr = t.rows[r_i]._tr.get_or_add_trPr()
+            cs = OxmlElement("w:cantSplit")  # рядок не розривається між сторінками
+            cs.set(qn("w:val"), "true")
+            trPr.append(cs)
             if r_i == 0:
-                trPr = t.rows[0]._tr.get_or_add_trPr()
                 h = OxmlElement("w:tblHeader")
                 h.set(qn("w:val"), "true")
                 trPr.append(h)
-        self.blank()
-        return num
+        return t
 
     @staticmethod
     def _borders(t):
@@ -193,7 +240,7 @@ class Writer:
 
     def code(self, text, size=10):
         for line in text.rstrip("\n").split("\n"):
-            p = self.para(indent=False, align="left", spacing=1.0)
+            p = self.para(indent=False, align="left", spacing=1.0, _count=False)
             r = p.add_run(line.replace("\t", "    ") if line else " ")
             r.font.name = "Courier New"
             r._r.get_or_add_rPr().get_or_add_rFonts().set(qn("w:hAnsi"), "Courier New")
