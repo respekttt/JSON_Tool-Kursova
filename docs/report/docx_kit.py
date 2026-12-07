@@ -177,9 +177,11 @@ class Writer:
             self.para(f"– {it}{end}")
 
     def numbered(self, items):
-        for i, it in enumerate(items, 1):
-            end = "." if i == len(items) else ";"
-            self.para(f"{i}) {it}{end}")
+        # СОУ ІСТ 01-22, п. 5.6: перший рівень переліку позначають малими літерами з дужкою
+        letters = "абвгдежиклмнпрстуфхцшщюя"
+        for i, it in enumerate(items):
+            end = "." if i == len(items) - 1 else ";"
+            self.para(f"{letters[i]}) {it}{end}")
 
     # ---- рисунки й таблиці ----
     def figure(self, key, file, caption, width_cm=None, crop=None):
@@ -241,11 +243,11 @@ class Writer:
         self.blank().paragraph_format.keep_with_next = True
         self.flush()
         self.order.append(("tab", key))
-        self.para(f"Таблиця {num} – {caption}", align="left", indent=False, keep=True, _count=False)
+        self.para(f"Таблиця {num} – {caption}", align="left", keep=True, _count=False)
         cuts = [0] + sorted(self.splits.get(key, [])) + [len(rows)]
         for i in range(len(cuts) - 1):
             if i > 0:
-                cont = self.para(f"Продовження таблиці {num}", align="left", indent=False, keep=True, _count=False)
+                cont = self.para(f"Продовження таблиці {num}", align="left", keep=True, _count=False)
                 cont.paragraph_format.page_break_before = True
             self._grid(header, rows[cuts[i]:cuts[i + 1]], widths, size)
             self.table_log.append((key, cuts[i]))
