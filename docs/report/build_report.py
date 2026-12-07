@@ -1,7 +1,7 @@
 """Збирає пояснювальну записку курсового проєкту з шаблону кафедри.
 
 Запуск з кореня репозиторію:  python docs/report/build_report.py
-Результат: docs/report/KP_JSON_Tool_Solianyk_IA-44.docx
+Результат: KP_JSON_Tool_Solianyk_IA-44.docx у корені репозиторію
 """
 import os
 import sys
@@ -14,7 +14,7 @@ from docx_kit import Writer, set_text  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TEMPLATE = os.path.join(ROOT, "docs", "report", "template.docx")
-OUT = os.path.join(ROOT, "docs", "report", "KP_JSON_Tool_Solianyk_IA-44.docx")
+OUT = os.path.join(ROOT, "KP_JSON_Tool_Solianyk_IA-44.docx")
 IMG = os.path.join(ROOT, "docs", "img")
 SRC = os.path.join(ROOT, "src", "main")
 

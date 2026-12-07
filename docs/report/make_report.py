@@ -16,7 +16,7 @@ import sys
 import pymupdf as fitz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCX = os.path.join(HERE, "KP_JSON_Tool_Solianyk_IA-44.docx")
+DOCX = os.path.join(HERE, "..", "..", "KP_JSON_Tool_Solianyk_IA-44.docx")
 PDF = DOCX[:-5] + ".pdf"
 SPLITS = os.path.join(HERE, "table_splits.json")
 SHIFTS = os.path.join(HERE, "figure_shifts.json")
