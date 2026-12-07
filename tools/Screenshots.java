@@ -9,7 +9,6 @@ import javax.imageio.ImageIO;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import javax.swing.plaf.FontUIResource;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -41,11 +40,7 @@ public class Screenshots {
             } catch (Exception ignored) {
                 // стандартний вигляд
             }
-            for (Object key : UIManager.getLookAndFeelDefaults().keySet().toArray()) {
-                if (UIManager.get(key) instanceof FontUIResource f) {
-                    UIManager.put(key, new FontUIResource(f.deriveFont(15f)));
-                }
-            }
+            ui.App.useReadableFonts(); // той самий розмір шрифту, що й у програмі
             doc.load(schema, Path.of("D:\\projects\\person.schema.json"));
             w[0] = new MainWindow(doc, history, SessionStore.defaultStore());
             w[0].setSize(840, 470);

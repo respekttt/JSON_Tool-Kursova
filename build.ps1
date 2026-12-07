@@ -2,6 +2,9 @@
 # Результат: build\jar\JSONTool.jar і build\dist\JSONTool\JSONTool.exe (з вбудованим JRE).
 param([switch]$NoExe)
 $ErrorActionPreference = 'Stop'
+# консоль Windows за замовчуванням у кодовій сторінці 866: без цього кирилиця з java стає «кракозябрами»
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Text.Encoding]::UTF8
 Set-Location $PSScriptRoot
 
 Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue

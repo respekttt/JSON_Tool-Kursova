@@ -6,6 +6,7 @@ import storage.SessionStore;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.plaf.FontUIResource;
 
 public final class App {
 
@@ -32,6 +33,15 @@ public final class App {
     private App() {
     }
 
+    /** Один розмір шрифту для всіх компонентів: системний шрифт Windows (11–12 px) дрібніший за редактор. */
+    public static void useReadableFonts() {
+        for (Object key : UIManager.getLookAndFeelDefaults().keySet().toArray()) {
+            if (UIManager.get(key) instanceof FontUIResource f) {
+                UIManager.put(key, new FontUIResource(f.deriveFont(15f)));
+            }
+        }
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
@@ -39,6 +49,7 @@ public final class App {
             } catch (Exception ignored) {
                 // лишається стандартний вигляд Swing
             }
+            useReadableFonts();
             SessionStore store = SessionStore.defaultStore();
             SchemaDocument doc = new SchemaDocument();
             doc.load(TEMPLATE_SCHEMA, null);

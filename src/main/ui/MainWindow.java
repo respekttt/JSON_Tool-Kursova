@@ -147,7 +147,7 @@ public class MainWindow extends JFrame implements SchemaDocument.Listener {
 
     private JPanel schemaTab() {
         JTable table = new JTable(new PropertyTableModel(doc, history));
-        table.setRowHeight(24);
+        table.setRowHeight(table.getFontMetrics(table.getFont()).getHeight() + 8);
         table.setFillsViewportHeight(true);
         table.getColumnModel().getColumn(0).setPreferredWidth(150);
         table.getColumnModel().getColumn(4).setPreferredWidth(260);
@@ -212,7 +212,7 @@ public class MainWindow extends JFrame implements SchemaDocument.Listener {
 
     private JPanel flatTab() {
         JTable table = new JTable(flatModel);
-        table.setRowHeight(22);
+        table.setRowHeight(table.getFontMetrics(table.getFont()).getHeight() + 6);
         table.setFillsViewportHeight(true);
         table.setAutoCreateRowSorter(true);
         table.getColumnModel().getColumn(0).setPreferredWidth(380);
