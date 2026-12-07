@@ -37,4 +37,3 @@
 | `docs/diagrams/drawio` | діаграми у форматі draw.io |
 | `docs/img` | діаграми і знімки екрана для записки (PNG) |
 | `KP_JSON_Tool_Solianyk_IA-44.docx`, `.pdf` | пояснювальна записка |
-| `docs/report` | скрипти збирання записки |
