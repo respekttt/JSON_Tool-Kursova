@@ -7,3 +7,6 @@ out/
 .claude/
 *_crop.png
 docs/report/table_log.json
+docs/diagrams/diagrams.py
+docs/diagrams/drawio_kit.py
+docs/report/
