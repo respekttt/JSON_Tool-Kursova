@@ -42,6 +42,17 @@ def rows(lines):
     return "<br>".join(out)
 
 
+def note_height(text, w):
+    """Висота примітки, у яку вміщується текст: рядки рахуємо за середньою шириною символу."""
+    import math
+    import re
+    lines = 0
+    for chunk in text.split("<br>"):
+        plain = html.unescape(re.sub(r"<[^>]+>", "", chunk))
+        lines += max(1, math.ceil(len(plain) * CHAR / (w - 30)))
+    return lines * LINE + 22
+
+
 def width_for(lines, extra=20):
     return int(max(len(t) for t in lines) * CHAR + extra)
 
@@ -95,6 +106,7 @@ class Diagram:
     def note(self, x, y, w, h, text, fs=FS):
         st = (f"shape=note;whiteSpace=wrap;html=1;size=14;align=left;verticalAlign=top;spacingLeft=8;"
               f"spacingTop=4;fontSize={fs};fillColor=#ffffff;")
+        h = max(h, note_height(text, w))  # примітка не повинна обрізати текст
         return Box(self._vertex(text, st, x, y, w, h), x, y, w, h)
 
     def text(self, x, y, w, h, value, fs=FS, style=""):

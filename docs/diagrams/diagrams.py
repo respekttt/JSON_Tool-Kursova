@@ -44,8 +44,8 @@ def use_cases():
     for i in (1, 2):
         d.edge(ucs[i], auto, "dep", orth=False, exit=(1, 0.5), entry=(0, 0.5))
         d.edge(ucs[i], check, "dep", orth=False, exit=(1, 0.5), entry=(0, 0.5))
-    d.text(455, 92, 80, 22, "«include»", FS)
-    d.text(455, 290, 80, 22, "«include»", FS)
+    d.text(462, 50, 80, 22, "«include»", FS)
+    d.text(455, 300, 80, 22, "«include»", FS)
     d.edge(ucs[5], check, "dep", exit=(1, 0.5), entry=(0.5, 1))
     d.text(660, 420, 90, 22, "«include»", FS)
     return d
@@ -322,7 +322,7 @@ def sequence():
     for x, n in zip(xs, names):
         w = 120 if x not in (55, 750) else 100
         d.box(x - w / 2, 10, w, 50, n)
-        d.line((x, 60), (x, 540), "line")
+        d.line((x, 60), (x, 600), "line")
         dashed_last(d)
     act = "fillColor=#ffffff;"
     d.box(xs[1] - 6, 100, 12, 260, "", act)
@@ -342,7 +342,7 @@ def sequence():
     d.line((xs[2] - 6, 340), (xs[1] + 6, 340), "reply", "журнал оновлено")
     d.note(430, 380, 360, 64, "Слухачі: MainWindow (текст, помилки, вердикт), PropertyTableModel (рядки), "
                               "AutoSaveService.changed()")
-    d.note(10, 470, 440, 64, "Через 1,5 с без змін AutoSaveService пише autosave.json у фоновому потоці. "
+    d.note(10, 500, 440, 64, "Через 1,5 с без змін AutoSaveService пише autosave.json у фоновому потоці. "
                              "Ctrl+Z викликає CommandHistory.undo().")
     return d
 
